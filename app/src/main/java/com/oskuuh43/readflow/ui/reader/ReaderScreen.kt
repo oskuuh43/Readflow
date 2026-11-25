@@ -10,17 +10,20 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
@@ -32,13 +35,17 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import com.oskuuh43.readflow.data.reader.ReadiumPublicationOpener
+import com.oskuuh43.readflow.data.preferences.ReadingPreferencesRepository
 import org.readium.r2.shared.publication.Link
+import kotlinx.coroutines.flow.first
 
+// Represents a table-of-contents entry
 private data class TocEntry(
     val link: Link,
     val depth: Int
 )
 
+// Converts a nested EPUB table of contents into a flat list for display
 private fun flattenTableOfContents(
     links: List<Link>,
     depth: Int = 0
@@ -59,16 +66,24 @@ private fun flattenTableOfContents(
     return entries
 }
 
+// Provides the EPUB reading interface, including the toolbar, table of contents, reading settings and progress indicator.
 @Composable
 fun ReaderScreen(
     bookTitle: String,
     filePath: String?,
+    bookId: String,
+    lastReadLocator: String?,
+    initialProgress: Float,
     onBack: () -> Unit
 ) {
     val context = LocalContext.current
 
     val publicationOpener = remember(context) {
         ReadiumPublicationOpener(context)
+    }
+
+    val readingPreferencesRepository = remember(context) {
+        ReadingPreferencesRepository(context)
     }
 
     val session = remember(context) {
@@ -91,13 +106,27 @@ fun ReaderScreen(
         mutableStateOf(false)
     }
 
+    var themeMenuExpanded by remember {
+        mutableStateOf(false)
+    }
+
+    var selectedTheme by remember {
+        mutableStateOf("System")
+    }
+
+    val coroutineScope = rememberCoroutineScope()
+
     var loadingStatus by remember(filePath) {
         mutableStateOf("Preparing to open EPUB...")
     }
 
-    LaunchedEffect(filePath) {
+    // Initialize the reader session, load preferences and open the selected EPUB
+    LaunchedEffect(bookId, filePath, lastReadLocator) {
+        session.bookId = bookId
+        session.lastReadLocatorJson = lastReadLocator
         session.areControlsVisible = false
         session.publication = null
+        session.readingProgress = initialProgress.coerceIn(0f, 1f)
 
         if (filePath == null) {
             loadingStatus = "This book does not have an imported EPUB file."
@@ -105,6 +134,17 @@ fun ReaderScreen(
         }
 
         loadingStatus = "Opening EPUB..."
+
+        // Load saved reading preferences.
+        val savedPreferences = readingPreferencesRepository.preferences.first()
+
+        session.readingPreferences = savedPreferences
+
+        // Update the settings UI values
+        session.fontSize = savedPreferences.fontSize
+        session.fontFamilyName = savedPreferences.fontFamily
+        session.lineHeight = savedPreferences.lineHeight
+        selectedTheme = savedPreferences.theme
 
         try {
             val publication = publicationOpener.openEpub(filePath)
@@ -197,19 +237,41 @@ fun ReaderScreen(
                 }
             }
 
-            // Temporary bottom bar
+            // Reading progress bar
             if (areControlsVisible &&
                 loadingStatus == "EPUB opened successfully!"
             ) {
                 HorizontalDivider()
 
-                Text(
-                    text = "Reading progress",
+                Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(16.dp),
-                    style = MaterialTheme.typography.bodyMedium
-                )
+                        .padding(horizontal = 16.dp, vertical = 12.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text(
+                            text = "Reading progress",
+                            style = MaterialTheme.typography.bodySmall
+                        )
+
+                        Text(
+                            text = "${(session.readingProgress * 100).toInt()}%",
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                    }
+
+                    LinearProgressIndicator(
+                        progress = {
+                            session.readingProgress.coerceIn(0f, 1f)
+                        },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 8.dp)
+                    )
+                }
             }
         }
     }
@@ -332,6 +394,40 @@ fun ReaderScreen(
                     )
 
                     Text(
+                        text = "Line height",
+                        style = MaterialTheme.typography.titleMedium
+                    )
+
+                    Text(
+                        text = "%.1f×".format(session.lineHeight),
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+
+                    Slider(
+                        value = session.lineHeight.toFloat(),
+                        onValueChange = { newLineHeight ->
+                            session.lineHeight = newLineHeight.toDouble()
+                            session.updateLineHeight?.invoke(newLineHeight.toDouble())
+                        },
+                        valueRange = 1.0f..2.0f,
+                        steps = 9
+                    )
+
+                    Text(
+                        text = "Compact",
+                        style = MaterialTheme.typography.bodySmall
+                    )
+
+                    Text(
+                        text = "Spacious",
+                        style = MaterialTheme.typography.bodySmall
+                    )
+
+                    HorizontalDivider(
+                        modifier = Modifier.padding(vertical = 16.dp)
+                    )
+
+                    Text(
                         text = "Font family",
                         style = MaterialTheme.typography.titleMedium
                     )
@@ -366,6 +462,47 @@ fun ReaderScreen(
                                     fontMenuExpanded = false
                                 }
                             )
+                        }
+                    }
+
+                    HorizontalDivider(
+                        modifier = Modifier.padding(vertical = 16.dp)
+                    )
+
+                    Text(
+                        text = "Theme",
+                        style = MaterialTheme.typography.titleMedium
+                    )
+
+                    Box {
+                        TextButton(
+                            onClick = { themeMenuExpanded = true }
+                        ) {
+                            Text(selectedTheme)
+                        }
+
+                        DropdownMenu(
+                            expanded = themeMenuExpanded,
+                            onDismissRequest = { themeMenuExpanded = false }
+                        ) {
+                            val themeOptions = listOf(
+                                "System",
+                                "Light",
+                                "Dark",
+                                "Sepia"
+                            )
+
+                            themeOptions.forEach { theme ->
+                                DropdownMenuItem(
+                                    text = { Text(theme) },
+                                    onClick = {
+                                        selectedTheme = theme
+                                        themeMenuExpanded = false
+
+                                        session.updateTheme?.invoke(theme)
+                                    }
+                                )
+                            }
                         }
                     }
 

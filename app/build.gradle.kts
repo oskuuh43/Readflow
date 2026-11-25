@@ -59,4 +59,5 @@ dependencies {
     debugImplementation(libs.androidx.compose.ui.tooling)
     implementation(libs.androidx.fragment.ktx)
     implementation(libs.androidx.fragment.compose)
+    implementation("androidx.datastore:datastore-preferences:1.3.0")
 }

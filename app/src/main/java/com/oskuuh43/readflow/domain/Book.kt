@@ -6,5 +6,6 @@ data class Book(
     val author: String = "Unknown author",
     val progress: Float = 0f,
     val coverPath: String? = null,
-    val filePath: String? = null
+    val filePath: String? = null,
+    val lastReadLocator: String? = null
 )

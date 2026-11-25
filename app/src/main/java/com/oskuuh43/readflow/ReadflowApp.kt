@@ -14,26 +14,29 @@ import com.oskuuh43.readflow.ui.reader.ReaderScreen
 
 @Composable
 fun ReadflowApp() {
+
+    // Keeps track of currently selected book. Null = library is displayed
     var selectedBook by remember { mutableStateOf<Book?>(null) }
 
-    MaterialTheme {
-        Surface(
-            modifier = Modifier,
-            color = MaterialTheme.colorScheme.background
-        ) {
-            val book = selectedBook
+    Surface(
+        modifier = Modifier,
+        color = MaterialTheme.colorScheme.background
+    ) {
+        val book = selectedBook
 
-            if (book == null) {
-                LibraryScreen(
-                    onBookClick = { selectedBook = it }
-                )
-            } else {
-                ReaderScreen(
-                    bookTitle = book.title,
-                    filePath = book.filePath,
-                    onBack = { selectedBook = null }
-                )
-            }
+        if (book == null) {
+            LibraryScreen(
+                onBookClick = { selectedBook = it }
+            )
+        } else {
+            ReaderScreen(
+                bookTitle = book.title,
+                filePath = book.filePath,
+                bookId = book.id,
+                lastReadLocator = book.lastReadLocator,
+                initialProgress = book.progress,
+                onBack = { selectedBook = null }
+            )
         }
     }
 }
