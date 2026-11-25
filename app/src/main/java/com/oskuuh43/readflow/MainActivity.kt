@@ -10,6 +10,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.material3.MaterialTheme
 import com.oskuuh43.readflow.data.preferences.ReadingPreferences
 import com.oskuuh43.readflow.data.preferences.ReadingPreferencesRepository
 import com.oskuuh43.readflow.ui.theme.ReadflowTheme
@@ -32,7 +33,8 @@ class MainActivity : FragmentActivity() {
             // Apply selected theme to the app
             ReadflowTheme(theme = readingPreferences.theme) {
                 Surface(
-                    modifier = Modifier.fillMaxSize()
+                    modifier = Modifier.fillMaxSize(),
+                    color = MaterialTheme.colorScheme.background
                 ) {
                     ReadflowApp()
                 }
