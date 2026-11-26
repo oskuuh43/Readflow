@@ -13,6 +13,12 @@ import org.readium.r2.shared.util.getOrElse
 import org.readium.r2.shared.publication.services.coverFitting
 import java.io.File
 
+
+data class EpubBookInfo(
+    val author: String?,
+    val cover: Bitmap?
+)
+
 // Handles opening of EPUB files and cover image extraction
 class ReadiumPublicationOpener(context: Context) {
 
@@ -53,13 +59,28 @@ class ReadiumPublicationOpener(context: Context) {
         }
     }
 
-    // Extracts the cover image from an EPUB and closes the temporary publication
-    suspend fun extractCover(filePath: String): Bitmap? {
+    // Extracts author metadata and the cover image from an EPUB.
+    suspend fun extractBookInfo(filePath: String): EpubBookInfo {
         val publication = openEpub(filePath)
 
         return try {
-            publication.coverFitting(
-                Size(600, 900)
+            val author = publication.metadata.authors
+                .map { it.name.trim() }
+                .filter { it.isNotEmpty() }
+                .joinToString(", ")
+                .takeIf { it.isNotBlank() }
+
+            val cover = try {
+                publication.coverFitting(
+                    Size(600, 900)
+                )
+            } catch (exception: Exception) {
+                null
+            }
+
+            EpubBookInfo(
+                author = author,
+                cover = cover
             )
         } finally {
             publication.close()

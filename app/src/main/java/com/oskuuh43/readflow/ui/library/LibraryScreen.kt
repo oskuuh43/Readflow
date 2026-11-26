@@ -250,12 +250,18 @@ private suspend fun importSelectedFiles(
             val bookId = UUID.randomUUID().toString()
             val title = fileName.substringBeforeLast(".")
 
-            val coverPath = try {
-                val cover = publicationOpener.extractCover(
+            val bookInfo = try {
+                publicationOpener.extractBookInfo(
                     savedFile.absolutePath
                 )
+            } catch (exception: Exception) {
+                null
+            }
 
-                cover?.let {
+            val author = bookInfo?.author ?: "Unknown author"
+
+            val coverPath = try {
+                bookInfo?.cover?.let {
                     storage.saveCover(it, bookId).absolutePath
                 }
             } catch (exception: Exception) {
@@ -265,6 +271,7 @@ private suspend fun importSelectedFiles(
             val book = Book(
                 id = bookId,
                 title = title,
+                author = author,
                 filePath = savedFile.absolutePath,
                 coverPath = coverPath
             )
