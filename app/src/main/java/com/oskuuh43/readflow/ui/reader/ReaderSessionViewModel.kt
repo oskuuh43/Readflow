@@ -31,6 +31,10 @@ class ReaderSessionViewModel : ViewModel() {
 
     var updateLineHeight: ((Double) -> Unit)? = null
 
+    var paragraphSpacing by mutableStateOf(1.0)
+
+    var updateParagraphSpacing: ((Double) -> Unit)? = null
+
     var updateTheme: ((String) -> Unit)? = null
 
     var epubPreferences = EpubPreferences()

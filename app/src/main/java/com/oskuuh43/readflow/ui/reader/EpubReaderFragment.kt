@@ -169,6 +169,7 @@ class EpubReaderFragment : Fragment(),
             fontSize = session.readingPreferences.fontSize,
             fontFamily = savedFontFamily,
             lineHeight = session.readingPreferences.lineHeight,
+            paragraphSpacing = session.readingPreferences.paragraphSpacing,
             publisherStyles = false
         )
 
@@ -288,6 +289,23 @@ class EpubReaderFragment : Fragment(),
 
             requireActivity().lifecycleScope.launch {
                 preferencesRepository.updateLineHeight(newLineHeight)
+            }
+        }
+
+
+        session.updateParagraphSpacing = { newParagraphSpacing ->
+            session.epubPreferences =
+                session.epubPreferences.copy(
+                    paragraphSpacing = newParagraphSpacing,
+                    publisherStyles = false
+                )
+
+            navigator.submitPreferences(
+                session.epubPreferences
+            )
+
+            requireActivity().lifecycleScope.launch {
+                preferencesRepository.updateParagraphSpacing(newParagraphSpacing)
             }
         }
 

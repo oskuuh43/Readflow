@@ -17,6 +17,7 @@ data class ReadingPreferences(
     val fontSize: Double = 1.0,
     val fontFamily: String = "Default",
     val lineHeight: Double = 1.2,
+    val paragraphSpacing: Double = 1.0,
     val theme: String = "System"
 )
 
@@ -32,6 +33,7 @@ class ReadingPreferencesRepository(context: Context) {
         private val FONT_FAMILY = stringPreferencesKey("font_family")
         private val LINE_HEIGHT = floatPreferencesKey("line_height")
         private val THEME = stringPreferencesKey("theme")
+        private val PARAGRAPH_SPACING = floatPreferencesKey("paragraph_spacing")
     }
 
     val preferences: Flow<ReadingPreferences> = dataStore.data.map { values ->
@@ -39,6 +41,7 @@ class ReadingPreferencesRepository(context: Context) {
             fontSize = values[FONT_SIZE]?.toDouble() ?: 1.0,
             fontFamily = values[FONT_FAMILY] ?: "Default",
             lineHeight = values[LINE_HEIGHT]?.toDouble() ?: 1.2,
+            paragraphSpacing = values[PARAGRAPH_SPACING]?.toDouble() ?: 1.0,
             theme = values[THEME] ?: "System"
         )
     }
@@ -58,6 +61,12 @@ class ReadingPreferencesRepository(context: Context) {
     suspend fun updateLineHeight(value: Double) {
         dataStore.edit { preferences ->
             preferences[LINE_HEIGHT] = value.toFloat()
+        }
+    }
+
+    suspend fun updateParagraphSpacing(value: Double) {
+        dataStore.edit { preferences ->
+            preferences[PARAGRAPH_SPACING] = value.toFloat()
         }
     }
 

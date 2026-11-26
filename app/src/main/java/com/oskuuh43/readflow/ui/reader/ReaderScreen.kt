@@ -148,6 +148,7 @@ fun ReaderScreen(
         session.fontSize = savedPreferences.fontSize
         session.fontFamilyName = savedPreferences.fontFamily
         session.lineHeight = savedPreferences.lineHeight
+        session.paragraphSpacing = savedPreferences.paragraphSpacing
         selectedTheme = savedPreferences.theme
 
         try {
@@ -385,15 +386,20 @@ fun ReaderScreen(
                         valueRange = 0.8f..2.0f
                     )
 
-                    Text(
-                        text = "Smaller",
-                        style = MaterialTheme.typography.bodySmall
-                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text(
+                            text = "Smaller",
+                            style = MaterialTheme.typography.bodySmall
+                        )
 
-                    Text(
-                        text = "Larger",
-                        style = MaterialTheme.typography.bodySmall
-                    )
+                        Text(
+                            text = "Larger",
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                    }
 
                     HorizontalDivider(
                         modifier = Modifier.padding(vertical = 16.dp)
@@ -419,15 +425,60 @@ fun ReaderScreen(
                         steps = 9
                     )
 
-                    Text(
-                        text = "Compact",
-                        style = MaterialTheme.typography.bodySmall
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text(
+                            text = "Compact",
+                            style = MaterialTheme.typography.bodySmall
+                        )
+
+                        Text(
+                            text = "Spacious",
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                    }
+
+                    HorizontalDivider(
+                        modifier = Modifier.padding(vertical = 16.dp)
                     )
 
                     Text(
-                        text = "Spacious",
-                        style = MaterialTheme.typography.bodySmall
+                        text = "Paragraph spacing",
+                        style = MaterialTheme.typography.titleMedium
                     )
+
+                    Text(
+                        text = "%.1f".format(session.paragraphSpacing),
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+
+                    Slider(
+                        value = session.paragraphSpacing.toFloat(),
+                        onValueChange = { newSpacing ->
+                            session.paragraphSpacing = newSpacing.toDouble()
+                            session.updateParagraphSpacing?.invoke(newSpacing.toDouble())
+                        },
+                        valueRange = 0.0f..2.0f,
+                        steps = 19
+                    )
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text(
+                            text = "Compact",
+                            style = MaterialTheme.typography.bodySmall
+                        )
+
+                        Text(
+                            text = "Spacious",
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                    }
+
 
                     HorizontalDivider(
                         modifier = Modifier.padding(vertical = 16.dp)
