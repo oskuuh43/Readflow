@@ -15,6 +15,7 @@ The idea for the application came from my own frustration with reading ebooks us
     - Adjustable font size
     - Multiple font families
     - Adjustable line height
+    - Adjustable paragraph spacing
     - Light, dark, sepia, and system themes
 - **Reading progress** – Save and restore your reading position for each book.
 - **Book library** – Import and manage multiple EPUB files.
@@ -23,8 +24,33 @@ The idea for the application came from my own frustration with reading ebooks us
 
 ## Screenshots
 
-*Screenshots will be added here once the application is ready for its first release.*
+### Library
+<img width="393" height="879" alt="Library Sepiamode" src="https://github.com/user-attachments/assets/60d68de4-159f-44c7-99c0-957d0ce1ea0b" />
 
+
+
+
+### Reader
+
+The reader supports a clean reading view with hidden controls, as well as an interface with navigation and reading options.
+
+| Controls hidden | Controls visible |
+|:--:|:--:|
+| <img width="380" alt="Reader controls hidden sepia" src="https://github.com/user-attachments/assets/67a765b2-319f-4acc-bd5c-2efdeb19b50e" /> | <img width="380" alt="Reader controls visible sepia" src="https://github.com/user-attachments/assets/1b65dfd4-1a77-4867-ad39-9b43f10b73f2" /> |
+
+
+
+
+### Reading Settings
+<img width="393" height="880" alt="Reading Settings Sepia" src="https://github.com/user-attachments/assets/7018c685-ded6-4298-b71d-cbb0147f1777" />
+
+
+
+
+### Themes
+| Light | Dark | Sepia |
+|:--:|:--:|:--:|
+| <img width="250" alt="Reader lightmode" src="https://github.com/user-attachments/assets/ad448c30-08a5-43d0-a77a-742b427429bd" /> | <img width="250" alt="Reader darkmode" src="https://github.com/user-attachments/assets/7a990023-9c76-4b8f-8af0-5c6f8b02cdcc" /> | <img width="250" alt="Reader sepiamode" src="https://github.com/user-attachments/assets/2c86c61d-9f57-40f7-8ea0-f83898cc3ae2" />
 
 ## Technologies
 
@@ -73,13 +99,15 @@ com.oskuuh43.readflow
         └── Type.kt                          - Defines the application's typography.
 ```
 
-## Installing the APK
+## Downloading and Installing the APK
 
-*Instructions for downloading and installing the release APK will be added here once the first release is available.*
+1. Open the [latest release](https://github.com/oskuuh43/Readflow/releases/latest).
+2. Download `app-release.apk` to your Android device.
+3. Open the downloaded APK from your Downloads folder.
+4. If prompted, allow your file manager to install apps from this source.
+5. Return to the installer and tap **Install**.
+6. Once installation is complete, open Readflow.
 
-## Running on a physical Android device
-
-*Instructions for running Readflow on a physical Android device will be added here after device testing has been completed.*
 
 ## Development status
 
