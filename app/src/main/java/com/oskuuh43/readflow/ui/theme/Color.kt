@@ -6,6 +6,7 @@ import androidx.compose.ui.graphics.Color
 // Light theme
 val LightBackground = Color(0xFFFFFBFE)
 val LightSurface = Color(0xFFFFFBFE)
+val LightCard = Color(0xFFF3F1F5)
 val LightOnBackground = Color(0xFF1C1B1F)
 val LightOnSurface = Color(0xFF1C1B1F)
 

@@ -11,7 +11,7 @@ private val LightColorScheme = lightColorScheme(
     secondary = PurpleGrey40,
     tertiary = Pink40,
     background = LightBackground,
-    surface = LightSurface,
+    surface = LightCard,
     onBackground = LightOnBackground,
     onSurface = LightOnSurface
 )
